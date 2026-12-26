@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tablero</title>
+<link rel="manifest" href="tablero.webmanifest">
+<link rel="apple-touch-icon" href="tablero-180.png">
+<link rel="icon" href="tablero-192.png">
+<meta name="theme-color" content="#2e7d62">
+<meta name="apple-mobile-web-app-title" content="Tablero">
+<style>
+:root{color-scheme:light dark;--fondo:#eceae5;--caja:#fff;--texto:#1f3b31;--suave:#64756e;--linea:#d5d9d4;--marca:#2e7d62;--menta:#a9e4ca;--hoy:#d98e1f}
+@media(prefers-color-scheme:dark){:root{--fondo:#121a17;--caja:#1b2622;--texto:#e6efeb;--suave:#95a8a0;--linea:#2f403a;--marca:#7fd4b0;--menta:#255443}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--texto);font:15px/1.45 system-ui,sans-serif}
+header,main{max-width:1000px;margin:auto;padding:14px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0 0 10px}
+main{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+section{background:var(--caja);border-radius:16px;padding:14px;min-width:0}
+.ancho{grid-column:1/-1}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--caja);border:1px solid var(--linea);border-radius:10px;padding:8px;min-width:0}
+button{cursor:pointer}.p{background:var(--menta);border-color:var(--menta)}
+form{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.crece,textarea{flex:1 1 170px}
+.mes{display:flex;gap:8px;align-items:center;margin-bottom:8px}.mes h2{margin:0;flex:1;text-transform:capitalize}
+.grilla{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px;text-align:center}
+.grilla button{padding:5px 0;border-color:transparent}
+.grilla .hay{background:var(--menta)}.grilla .hoy{border:2px solid var(--hoy)}.grilla .sel{outline:2px solid var(--marca)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--linea);padding:8px 0;overflow-wrap:anywhere;white-space:pre-line}
+small{color:var(--suave);display:block}
+li button{border:0;color:var(--suave)}
+#saldo{font-size:1.8rem}
+.grilla small{font-size:.72rem}
+.tM{background:#f6d365}.tT{background:#f4a56b}.tN{background:#6c74c4;color:#fff}.tF{background:#8fcf8f}.tR{background:#c9b8e0}
+.grilla small.tM,.grilla small.tT,.grilla small.tF,.grilla small.tR{color:#222}.grilla small.tN{color:#fff}
+.grilla small[class]{border-radius:6px;margin:0 3px}
+.chk{display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<header><h1>Tablero</h1><span><small id="estado" style="display:inline"></small> <button id="recargar">Sincronizar</button> <button id="ajustes">Ajustes</button></span></header>
+<main>
+<section class="ancho">
+  <div class="mes"><button id="ant" aria-label="Mes anterior">‹</button><h2 id="titMes"></h2><button id="sig" aria-label="Mes siguiente">›</button></div>
+  <div class="grilla" id="grilla"></div>
+  <form id="fEvento">
+    <input class="crece" name="title" placeholder="Nuevo evento" required>
+    <input type="date" name="date" required>
+    <input type="time" name="time" aria-label="Hora">
+    <input class="crece" name="notes" placeholder="Detalle (opcional)">
+    <button class="p">Agendar</button>
+  </form>
+  <ul id="agenda"></ul>
+</section>
+<section class="ancho">
+  <h2 id="titFam"></h2>
+  <ul id="fam"></ul>
+  <details><summary>Agregar actividad semanal</summary>
+  <form id="fFam">
+    <input class="crece" name="who" placeholder="Persona" required>
+    <input class="crece" name="title" placeholder="Actividad" required>
+    <select name="dow" aria-label="Día"><option value="0">Lunes</option><option value="1">Martes</option><option value="2">Miércoles</option><option value="3">Jueves</option><option value="4">Viernes</option><option value="5">Sábado</option><option value="6">Domingo</option></select>
+    <input type="time" name="start" aria-label="Inicio" required>
+    <input type="time" name="end" aria-label="Fin" required>
+    <label class="chk"><input type="checkbox" name="school"> Solo con clases</label>
+    <button class="p">Guardar actividad</button>
+  </form></details>
+</section>
+<section>
+  <h2>Notas en común</h2>
+  <form id="fNota"><textarea name="text" rows="2" placeholder="Escribir una nota" required></textarea><button class="p">Guardar nota</button></form>
+  <ul id="notas"></ul>
+</section>
+<section>
+  <h2>Dinero</h2>
+  <div id="saldo"></div><small id="resumen"></small>
+  <form id="fDinero">
+    <select name="type"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select>
+    <select class="crece" name="cat" id="cat"></select>
+    <input type="number" name="amount" min="0.01" step="0.01" placeholder="Monto" required>
+    <input type="date" name="date" required>
+    <input class="crece" name="note" placeholder="Nota (opcional)">
+    <button class="p">Guardar</button>
+  </form>
+  <ul id="movs"></ul>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const leer = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+const grabar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+// Si está publicado junto a Mi Rutina, usa la URL y la clave ya cargadas en la app.
+let cfg = Object.assign({}, leer('miRutina2027.sync'), leer('tablero.cfg'));
+let propios = leer('tablero.cambios'); // cambios recientes, por si otra sincronización los pisa
+let S = null, ver = new Date(), dia = '', cola = Promise.resolve();
+ver.setDate(1);
+const dos = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+const pesos = n => Number(n || 0).toLocaleString('es-AR', { style: 'currency', currency: 'ARS' });
+const corta = f => f.split('-').reverse().join('/');
+const vivos = l => (l || []).filter(x => !x.deleted);
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+async function api(cuerpo) {
+  const url = cuerpo ? cfg.url : cfg.url + (cfg.url.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(cfg.token) + '&t=' + Date.now();
+  const r = await fetch(url, cuerpo ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cuerpo) } : {});
+  const j = await r.json();
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+
+// Mismo criterio que Mi Rutina: se une por id y gana el cambio más nuevo.
+function unir(estado) {
+  let cambio = false;
+  for (const [lista, items] of Object.entries(propios)) {
+    const m = new Map((estado[lista] || []).map(x => [x.id, x]));
+    for (const [id, x] of Object.entries(items)) {
+      if (Date.now() - x.ts > 7 * 864e5) { delete items[id]; continue; }
+      if (!m.has(id) || x.ts > (m.get(id).ts || 0)) { m.set(id, x); cambio = true; }
+    }
+    estado[lista] = [...m.values()];
+  }
+  grabar('tablero.cambios', propios);
+  return cambio;
+}
+
+function sincronizar() {
+  cola = cola.then(async () => {
+    if (!cfg.url || !cfg.token) { $('estado').textContent = 'Falta configurar'; return; }
+    $('estado').textContent = 'Sincronizando…';
+    try {
+      const { state } = await api();
+      // Sin estado remoto no se escribe nada, para no vaciar la hoja.
+      if (!state) throw new Error('la hoja no devolvió datos');
+      if (unir(state)) await api({ token: cfg.token, state });
+      S = state; pintar();
+      $('estado').textContent = 'Sincronizado';
+    } catch (e) { $('estado').textContent = 'Error: ' + e.message + '. Tocá Sincronizar.'; }
+  });
+  return cola;
+}
+
+function cambiar(lista, item) {
+  (propios[lista] = propios[lista] || {})[item.id] = { ...item, ts: Date.now() };
+  grabar('tablero.cambios', propios);
+  return sincronizar();
+}
+
+function fila(ul, texto, detalle, lista, item) {
+  const li = document.createElement('li'), d = document.createElement('div'), s = document.createElement('small');
+  d.textContent = texto; s.textContent = detalle; d.append(s); li.append(d);
+  if (lista) {
+    const b = document.createElement('button');
+    b.textContent = 'Borrar';
+    b.onclick = () => confirm('¿Borrar "' + texto + '"?') && cambiar(lista, { ...item, deleted: true });
+    li.append(b);
+  }
+  $(ul).append(li);
+}
+
+const NOMBRE = { M: 'Mañana', T: 'Tarde', N: 'Noche', F: 'Franco', R: 'Recuperación' };
+const CORTO = { M: 'Mañ', T: 'Tar', N: 'Noc', F: 'Fco', R: 'Rec' };
+// Mismo cálculo que Mi Rutina: ciclo de 28 días, cambios puntuales y franco posterior a noche.
+function turno(f) {
+  const c = S.config || {};
+  if (!c.rotation || !c.startDate) return '';
+  const n = Math.round((Date.parse(f) - Date.parse(c.startDate)) / 864e5);
+  if (n < 0) return '';
+  const de = (k, fecha) => (c.shiftOv || {})[fecha] || c.rotation[((k % 28) + 28) % 28];
+  const hoy = de(n, f), ayer = de(n - 1, new Date(Date.parse(f) - 864e5).toISOString().slice(0, 10));
+  return hoy === 'F' && ayer === 'N' ? 'R' : hoy;
+}
+
+function conClases(f) {
+  const c = S.config || {};
+  const o = (c.overrides || []).find(x => f >= x.from && f <= x.to);
+  if (o) return !!o.school;
+  if (c.schoolMode === 'on') return true;
+  if (c.schoolMode === 'off') return false;
+  const md = Number(f.slice(5, 7)) * 100 + Number(f.slice(8));
+  return md >= 301 && md <= 1215;
+}
+
+function familia() {
+  const f = dia || iso(new Date()), t = turno(f), dow = (new Date(f + 'T12:00').getDay() + 6) % 7;
+  const h = ((S.config || {}).shifts || {})[t === 'R' ? '' : t];
+  $('titFam').textContent = `${corta(f)}: ${NOMBRE[t] || 'sin turno'}${h && h.start ? ` (${h.start} a ${h.end})` : ''}`;
+  $('fam').textContent = '';
+  const l = vivos(S.fam).filter(x => Number(x.dow) === dow && (!x.school || conClases(f))).sort((a, b) => String(a.start).localeCompare(b.start));
+  l.forEach(x => fila('fam', `${x.who}: ${x.title}`, `${x.start} a ${x.end}, todas las semanas`, 'fam', x));
+  if (!l.length) fila('fam', 'Sin actividades familiares este día', 'Cargalas acá o en la pestaña Familia de Mi Rutina');
+}
+
+function agenda(mes) {
+  const a = vivos(S.events).filter(e => e.date.startsWith(mes)).map(e => ({ f: e.date, h: e.time || '', t: e.title, d: e.notes || 'Evento', e }));
+  vivos(S.todos).filter(t => !t.done && t.due && t.due.startsWith(mes)).forEach(t => a.push({ f: t.due, h: '', t: t.text, d: 'Pendiente' }));
+  const [y, m] = mes.split('-').map(Number);
+  vivos(S.cuotas).forEach(c => {
+    const [cy, cm] = String(c.from).split('-').map(Number), n = (y - cy) * 12 + m - cm;
+    if (n >= 0 && (!c.total || n < c.total) && !(c.paid || []).includes(mes))
+      a.push({ f: `${mes}-${dos(Math.min(c.day || 1, new Date(y, m, 0).getDate()))}`, h: '', t: `${c.name}: ${pesos(c.amount)}`, d: 'Vence cuota' });
+  });
+  return a.sort((x, z) => (x.f + x.h).localeCompare(z.f + z.h));
+}
+
+function pintar() {
+  const mes = iso(ver).slice(0, 7), hoy = iso(new Date()), items = S ? agenda(mes) : [];
+  $('titMes').textContent = ver.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
+  $('grilla').innerHTML = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map(x => `<small>${x}</small>`).join('') + '<span></span>'.repeat((ver.getDay() + 6) % 7);
+  const total = new Date(ver.getFullYear(), ver.getMonth() + 1, 0).getDate();
+  for (let n = 1; n <= total; n++) {
+    const f = `${mes}-${dos(n)}`, b = document.createElement('button'), s = document.createElement('small');
+    b.textContent = n; const t = S ? turno(f) : ''; s.textContent = CORTO[t] || ' '; if (t) s.className = 't' + t; b.append(s);
+    b.className = [items.some(x => x.f === f) && 'hay', f === hoy && 'hoy', f === dia && 'sel'].filter(Boolean).join(' ');
+    b.onclick = () => { dia = dia === f ? '' : f; $('fEvento').date.value = f; pintar(); };
+    $('grilla').append(b);
+  }
+  if (!S) return;
+  familia();
+  ['agenda', 'notas', 'movs'].forEach(x => $(x).textContent = '');
+  const lista = items.filter(x => !dia || x.f === dia);
+  lista.forEach(x => fila('agenda', x.t, `${corta(x.f)} ${x.h}  ${x.d}`, x.e && 'events', x.e));
+  if (!lista.length) fila('agenda', 'Nada agendado', 'Podés agregar un evento arriba');
+  vivos(S.notes).sort((a, b) => b.created - a.created).forEach(n => fila('notas', n.text, `${corta(iso(new Date(n.created)))} ${(n.tags || []).join(', ')}`, 'notes', n));
+  const movs = vivos(S.mov), del = movs.filter(x => x.date.startsWith(mes)).sort((a, b) => b.date.localeCompare(a.date));
+  const suma = (l, t) => l.filter(x => x.type === t).reduce((s, x) => s + Number(x.amount), 0);
+  $('saldo').textContent = pesos(suma(movs, 'ingreso') - suma(movs, 'gasto'));
+  $('resumen').textContent = `Saldo de lo cargado. Este mes: ingresos ${pesos(suma(del, 'ingreso'))}, gastos ${pesos(suma(del, 'gasto'))}`;
+  del.forEach(x => fila('movs', `${x.cat}: ${x.type === 'ingreso' ? '+' : '−'}${pesos(x.amount)}`, `${corta(x.date)} ${x.note || ''}`, 'mov', x));
+}
+
+function formulario(id, lista, armar) {
+  $(id).onsubmit = e => {
+    e.preventDefault();
+    if (!S) { $('estado').textContent = 'Primero hay que sincronizar'; return; }
+    const d = Object.fromEntries(new FormData(e.target));
+    cambiar(lista, { id: nuevoId(), ...armar(d) });
+    e.target.reset(); fechas(); opciones();
+  };
+}
+formulario('fEvento', 'events', d => d);
+formulario('fFam', 'fam', d => ({ ...d, dow: Number(d.dow), school: d.school === 'on' }));
+formulario('fNota', 'notes', d => ({ text: d.text, tags: cfg.autor ? [cfg.autor] : [], inbox: false, created: Date.now() }));
+formulario('fDinero', 'mov', d => ({ ...d, amount: Number(d.amount) }));
+
+// Mismas listas que Mi Rutina.
+const GCATS = ['Comida', 'Transporte', 'Hogar', 'Salud', 'Hijos', 'Ocio', 'Negocio', 'Educación', 'Otros'];
+const IDEST = ['Gastos fijos', 'Cuotas', 'Ahorro', 'Negocio', 'Inversión', 'Otros'];
+function opciones() {
+  const gasto = $('fDinero').type.value !== 'ingreso';
+  $('cat').innerHTML = (gasto ? GCATS : IDEST).map(x => `<option>${x}</option>`).join('');
+  $('cat').setAttribute('aria-label', gasto ? 'Categoría' : '¿En qué se usará?');
+}
+$('fDinero').type.onchange = opciones;
+function fechas() { $('fEvento').date.value = $('fDinero').date.value = iso(new Date()); }
+$('ajustes').onclick = () => {
+  const url = prompt('URL de Apps Script (la misma de Mi Rutina)', cfg.url || '');
+  if (url === null) return;
+  cfg = { url: url.trim(), token: prompt('Clave (TOKEN)', cfg.token || '') || cfg.token, autor: prompt('Tu nombre', cfg.autor || '') || '' };
+  grabar('tablero.cfg', cfg); sincronizar();
+};
+const mover = n => { ver.setMonth(ver.getMonth() + n); dia = ''; pintar(); };
+$('ant').onclick = () => mover(-1);
+$('sig').onclick = () => mover(1);
+$('recargar').onclick = sincronizar;
+document.addEventListener('visibilitychange', () => document.hidden || sincronizar());
+fechas(); opciones(); pintar(); sincronizar();
+</script>
+</body>
+</html>
